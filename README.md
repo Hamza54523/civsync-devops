@@ -1,9 +1,9 @@
-# CivSync — Base Project
+# CivSync
 
 Smart Civic Complaint & Incident Coordination System (FYP, Riphah International University).
 
-**Status:** base project only. It proves the stack is connected. No CivSync features
-(login screens, reports, incidents, tasks) are built yet — they are added module by module (see WBS).
+**Status:** base project + **authentication module (WBS 5.1)**. Reports, incidents and tasks
+are added module by module (see the WBS).
 
 | Part | Technology | Folder |
 | --- | --- | --- |
@@ -12,14 +12,15 @@ Smart Civic Complaint & Incident Coordination System (FYP, Riphah International 
 | Database | PostgreSQL 16 | (installed on your machine) |
 
 What already exists:
-- Custom `User` model (`backend/accounts/models.py`): login by email, one role per user
-  (Citizen / Department Officer / System Administrator). Set up now because Django
-  cannot switch user models after the first migration.
-- Role permission classes (`backend/accounts/permissions.py`) for NFR-01. The API denies
-  access by default; only `/api/health/` is public.
-- `/api/health/` — confirms Django and PostgreSQL are running.
-- A React page that calls `/api/health/` and shows the result.
-- 8 automated backend tests.
+- **Authentication module (UC-01 to UC-06):** citizen registration, log in / log out,
+  password reset by email link, change password, and officer account management by the
+  System Administrator (create, edit, deactivate, reactivate).
+- Custom `User` model (`backend/accounts/models.py`): login by email, one role per user;
+  every Department Officer belongs to one department (database constraint).
+- Minimal `Department` model (`backend/catalog/`) with 5 demo Rawalpindi departments.
+- Role permission classes (`backend/accounts/permissions.py`) for NFR-01, deny by default.
+- React screens with role-based routing (`frontend/src/pages/`).
+- 51 automated backend tests.
 
 ---
 
@@ -71,8 +72,9 @@ Now open `backend/.env` and:
 Then (still in `backend/`, with `.venv` active):
 ```bash
 python manage.py migrate            # creates the tables in PostgreSQL
-python manage.py test               # expected: "Ran 8 tests ... OK"
-python manage.py createsuperuser    # your System Administrator account
+python manage.py seed_departments   # loads the 5 demo departments
+python manage.py test               # expected: "Ran 51 tests ... OK"
+python manage.py createsuperuser    # your System Administrator account (email + password)
 python manage.py runserver          # API on http://127.0.0.1:8000
 ```
 
@@ -87,8 +89,21 @@ npm install
 npm run dev
 ```
 
-Check: open http://localhost:5173 — the "System check" box should say
-**Backend is running … database: postgresql**. If it shows a red error, Django is not running.
+Check: open http://localhost:5173 — the **Log in** page should appear.
+
+## 4a. Try the authentication module
+
+1. **Citizen:** click *Create an account*, register, then log in → you land on the citizen home page.
+2. **Administrator:** log in with the superuser from step 3 → *Officer accounts* → *Add officer*
+   (pick a department, give a temporary password).
+3. **Officer:** log in with that email and temporary password → you are forced to change the password,
+   then you land on the department page.
+4. **Forgot password:** on the login page click *Forgot password?*. In development no real email is
+   sent — the email, with the reset link, is **printed in the terminal where Django runs**. Copy the
+   link into the browser.
+5. **Deactivate:** as administrator, deactivate the officer → the officer can no longer log in.
+
+Too many wrong logins (10 per minute) are blocked for a minute — that is intended.
 
 ## 5. Everyday commands
 
@@ -108,6 +123,6 @@ Check: open http://localhost:5173 — the "System check" box should say
 
 ## 7. Planned modules (Django apps added later)
 
-`accounts` (exists) · `catalog` (departments, categories, service areas, responsibility rules) ·
+`accounts` (done) · `catalog` (Department exists; categories, service areas, responsibility rules next) ·
 `reports` · `incidents` (incidents + departmental tasks + status history) · `ai` (classification,
 related-report suggestions) · `dashboard`.

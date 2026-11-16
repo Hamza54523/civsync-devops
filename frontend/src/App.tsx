@@ -1,41 +1,44 @@
-import { useEffect, useState } from 'react'
-import { getHealth, type HealthResponse } from './api'
+// All pages of the app and who may open them.
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider, homePathFor, useAuth } from './auth/AuthContext'
+import RequireAuth from './auth/RequireAuth'
+import AdminOfficersPage from './pages/AdminOfficersPage'
+import ChangePasswordPage from './pages/ChangePasswordPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import { AdminHome, CitizenHome, OfficerHome } from './pages/HomePages'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 
-// Base page: proves React -> Django -> PostgreSQL are connected.
-// Real screens (login, report form, dashboards) are built module by module.
+function HomeRedirect() {
+  const { user, loading } = useAuth()
+  if (loading) return <p className="p-8 text-slate-500">Loading…</p>
+  return <Navigate to={user ? homePathFor(user) : '/login'} replace />
+}
+
 export default function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    getHealth().then(setHealth).catch((err: Error) => setError(err.message))
-  }, [])
-
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="text-3xl font-semibold">CivSync</h1>
-        <p className="mt-1 text-slate-600">Smart Civic Complaint &amp; Incident Coordination System</p>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public pages */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage />} />
 
-        <section className="mt-8 rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="font-medium">System check</h2>
-          {!health && !error && <p className="mt-2 text-slate-500">Checking backend…</p>}
-          {health && (
-            <p className="mt-2 text-green-700">
-              Backend is running ({health.service}), database: {health.database}
-            </p>
-          )}
-          {error && (
-            <p className="mt-2 text-red-700">
-              Cannot reach the backend: {error}. Is Django running on port 8000?
-            </p>
-          )}
-        </section>
+          {/* Any logged-in user */}
+          <Route path="/change-password" element={<RequireAuth><ChangePasswordPage /></RequireAuth>} />
 
-        <p className="mt-6 text-sm text-slate-500">
-          For a life-threatening emergency call Rescue 1122 or Police 15. CivSync does not dispatch emergency services.
-        </p>
-      </div>
-    </main>
+          {/* One home per role */}
+          <Route path="/citizen" element={<RequireAuth roles={['CITIZEN']}><CitizenHome /></RequireAuth>} />
+          <Route path="/officer" element={<RequireAuth roles={['OFFICER']}><OfficerHome /></RequireAuth>} />
+          <Route path="/admin" element={<RequireAuth roles={['ADMIN']}><AdminHome /></RequireAuth>} />
+          <Route path="/admin/officers" element={<RequireAuth roles={['ADMIN']}><AdminOfficersPage /></RequireAuth>} />
+
+          <Route path="*" element={<HomeRedirect />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

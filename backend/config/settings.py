@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "corsheaders",
     # CivSync modules
     "accounts",
+    "catalog",
     "core",
 ]
 
@@ -103,7 +104,28 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Slow down password guessing: limits per client IP address.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.getenv("THROTTLE_LOGIN", "10/min"),
+        "password_reset": os.getenv("THROTTLE_PASSWORD_RESET", "5/min"),
+        "register": os.getenv("THROTTLE_REGISTER", "10/min"),
+    },
 }
+
+# --- Sessions, cookies and password reset ----------------------------------
+SESSION_COOKIE_HTTPONLY = True        # JavaScript cannot read the session cookie
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 60 * 60 * 8      # log out after 8 hours
+CSRF_COOKIE_SAMESITE = "Lax"          # React reads this cookie to send the CSRF header
+SESSION_COOKIE_SECURE = not DEBUG     # cookies only over HTTPS when deployed
+CSRF_COOKIE_SECURE = not DEBUG
+PASSWORD_RESET_TIMEOUT = 60 * 60      # reset links expire after 1 hour
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+# --- Email ------------------------------------------------------------------
+# Development: emails are printed in the terminal running Django (no real email sent).
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "CivSync <no-reply@civsync.local>")
 
 # --- CORS / CSRF (React dev server talks to this API) -----------------------
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
