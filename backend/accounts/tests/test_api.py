@@ -1,5 +1,5 @@
 """
-API tests for the authentication module, one class per use case (UC-01 to UC-06).
+API tests for the authentication module, one class per use case (UC-01 to UC-04).
 Test names say what is checked, so the output can go straight into Chapter 6.
 """
 import re
@@ -81,7 +81,7 @@ class RegisterTests(AuthTestCase):
 
 
 class LoginLogoutTests(AuthTestCase):
-    """UC-02 Log In and UC-03 Log Out"""
+    """UC-02 Log In, including logging out (end of the session)"""
 
     def test_login_returns_role(self):
         for user, role in ((self.citizen, "CITIZEN"), (self.officer, "OFFICER"), (self.admin, "ADMIN")):
@@ -143,7 +143,7 @@ class CsrfTests(AuthTestCase):
 
 
 class ChangePasswordTests(AuthTestCase):
-    """UC-05 Change Password"""
+    """UC-04 Change Password"""
 
     def change(self, current=PW, new=NEW_PW, confirm=None):
         return self.client.post(reverse("auth-password-change"),
@@ -179,7 +179,7 @@ class ChangePasswordTests(AuthTestCase):
 
 
 class PasswordResetTests(AuthTestCase):
-    """UC-04 Reset Forgotten Password"""
+    """UC-03 Reset Forgotten Password"""
 
     def request_reset(self, email):
         return self.client.post(reverse("auth-password-reset"), {"email": email}, format="json")
@@ -226,7 +226,7 @@ class PasswordResetTests(AuthTestCase):
 
 
 class OfficerManagementTests(AuthTestCase):
-    """UC-06 Manage Officer Accounts"""
+    """UC-05 Manage Officer Accounts"""
 
     url = "/api/admin/officers/"
 

@@ -86,7 +86,7 @@ class LoginSerializer(serializers.Serializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    """UC-05 Change Password."""
+    """UC-04 Change Password."""
 
     current_password = serializers.CharField(write_only=True, trim_whitespace=False)
     new_password = serializers.CharField(write_only=True, trim_whitespace=False)
@@ -111,13 +111,13 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
-    """UC-04 step 3."""
+    """UC-03 step 3."""
 
     email = serializers.EmailField()
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
-    """UC-04 steps 6–9."""
+    """UC-03 steps 6–9."""
 
     uid = serializers.CharField()
     token = serializers.CharField()
@@ -131,7 +131,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 
 class OfficerSerializer(serializers.ModelSerializer):
-    """UC-06 Manage Officer Accounts (System Administrator only)."""
+    """UC-05 Manage Officer Accounts (System Administrator only)."""
 
     department = serializers.PrimaryKeyRelatedField(queryset=Department.objects.filter(is_active=True))
     department_name = serializers.CharField(source="department.name", read_only=True)

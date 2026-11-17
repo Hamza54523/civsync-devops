@@ -12,7 +12,7 @@ are added module by module (see the WBS).
 | Database | PostgreSQL 16 | (installed on your machine) |
 
 What already exists:
-- **Authentication module (UC-01 to UC-06):** citizen registration, log in / log out,
+- **Authentication module (UC-01 to UC-04):** citizen registration, log in / log out,
   password reset by email link, change password, and officer account management by the
   System Administrator (create, edit, deactivate, reactivate).
 - Custom `User` model (`backend/accounts/models.py`): login by email, one role per user;

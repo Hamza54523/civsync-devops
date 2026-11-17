@@ -1,4 +1,4 @@
-// UC-04 Reset Forgotten Password — steps 6 to 10 (the link from the email opens this page)
+// UC-03 Reset Forgotten Password — steps 6 to 10 (the link from the email opens this page)
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'

@@ -1,4 +1,4 @@
-// UC-04 Reset Forgotten Password — steps 1 to 4 (request the link)
+// UC-03 Reset Forgotten Password — steps 1 to 4 (request the link)
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'

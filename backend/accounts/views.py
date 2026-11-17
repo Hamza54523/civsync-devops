@@ -3,11 +3,11 @@ Authentication API (WBS 5.1) — one view per use case.
 
 UC-01 Register        POST /api/auth/register/
 UC-02 Log in          POST /api/auth/login/
-UC-03 Log out         POST /api/auth/logout/
-UC-04 Reset password  POST /api/auth/password-reset/          (request a link)
+Log out               POST /api/auth/logout/          (ends a UC-02 session; not a separate use case)
+UC-03 Reset password  POST /api/auth/password-reset/          (request a link)
                       POST /api/auth/password-reset/confirm/  (set new password)
-UC-05 Change password POST /api/auth/password-change/
-UC-06 Officers        /api/admin/officers/  (System Administrator only)
+UC-04 Change password POST /api/auth/password-change/
+UC-05 Officers        /api/admin/officers/  (System Administrator only)
 Helpers               GET /api/auth/csrf/  (sets the CSRF cookie)
                       GET /api/auth/me/    (who is logged in, or null)
 """
@@ -104,7 +104,7 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
-    """UC-03: the session is destroyed on the server, not only in the browser."""
+    """Log out (ends a UC-02 session): the session is destroyed on the server, not only in the browser."""
 
     permission_classes = [IsAuthenticated]
 
@@ -114,7 +114,7 @@ class LogoutView(APIView):
 
 
 class ChangePasswordView(APIView):
-    """UC-05: user stays logged in after changing the password."""
+    """UC-04: user stays logged in after changing the password."""
 
     permission_classes = [IsAuthenticated]
 
@@ -131,7 +131,7 @@ class ChangePasswordView(APIView):
 
 @method_decorator(csrf_protect, name="dispatch")
 class PasswordResetRequestView(APIView):
-    """UC-04 steps 1–5: the same answer whether or not the email exists (BR-2)."""
+    """UC-03 steps 1–5: the same answer whether or not the email exists (BR-2)."""
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
@@ -158,7 +158,7 @@ class PasswordResetRequestView(APIView):
 
 @method_decorator(csrf_protect, name="dispatch")
 class PasswordResetConfirmView(APIView):
-    """UC-04 steps 6–10. The token stops working once the password changes (one-time use)."""
+    """UC-03 steps 6–10. The token stops working once the password changes (one-time use)."""
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
@@ -186,7 +186,7 @@ class PasswordResetConfirmView(APIView):
 
 class OfficerViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
                      mixins.UpdateModelMixin, viewsets.GenericViewSet):
-    """UC-06: list, create, edit, deactivate and reactivate officers. No delete (BR-2)."""
+    """UC-05: list, create, edit, deactivate and reactivate officers. No delete (BR-2)."""
 
     serializer_class = OfficerSerializer
     permission_classes = [IsSystemAdmin]

@@ -1,4 +1,4 @@
-// UC-06 Manage Department Officer Accounts (System Administrator only)
+// UC-05 Manage Department Officer Accounts (System Administrator only)
 import { useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { api, ApiError } from '../api'

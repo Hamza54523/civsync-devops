@@ -14,7 +14,7 @@ class HasRole(BasePermission):
     Allow access only to logged-in users whose role is in `allowed_roles`.
 
     A user who still has a temporary password (must_change_password) is refused
-    until they change it, so every role-protected endpoint enforces UC-05 on the
+    until they change it, so every role-protected endpoint enforces UC-04 on the
     server. Change password and log out use IsAuthenticated and stay available.
     """
 

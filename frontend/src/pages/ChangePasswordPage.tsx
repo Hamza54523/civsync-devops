@@ -1,4 +1,4 @@
-// UC-05 Change Password (also forced for officers who still have a temporary password)
+// UC-04 Change Password (also forced for officers who still have a temporary password)
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
