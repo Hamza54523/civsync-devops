@@ -9,7 +9,7 @@ Helplines are only filled in where a public number was verified
 """
 from django.core.management.base import BaseCommand
 
-from catalog.models import Department
+from catalog.data.models import Department
 
 DEPARTMENTS = [
     {"name": "Water and Sanitation Agency Rawalpindi", "short_name": "WASA", "helpline": "1334",

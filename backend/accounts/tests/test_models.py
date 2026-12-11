@@ -5,8 +5,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from rest_framework.test import APIRequestFactory
 
-from accounts.models import Role
-from accounts.permissions import IsCitizen, IsOfficer, IsSystemAdmin
+from accounts.api.permissions import IsCitizen, IsOfficer, IsSystemAdmin
+from accounts.domain import Role
 from catalog.models import Department
 
 User = get_user_model()
@@ -25,6 +25,10 @@ class UserModelTests(TestCase):
         admin = User.objects.create_superuser(email="admin@civsync.test", password=PW, full_name="Admin")
         self.assertEqual(admin.role, Role.ADMIN)
         self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.email_verified)   # created by the developer on the command line
+
+    def test_new_citizen_starts_unverified(self):
+        self.assertFalse(User.objects.create_user(email="n@x.com", password=PW, full_name="New").email_verified)
 
     def test_email_must_be_unique(self):
         User.objects.create_user(email="a@x.com", password=PW, full_name="A")

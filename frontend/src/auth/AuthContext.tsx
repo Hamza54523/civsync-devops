@@ -2,7 +2,7 @@
 // The role always comes from the server (/api/auth/me/), never from the browser.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, fetchCsrfCookie } from '../api'
+import { authApi } from '../services/authApi'
 import type { User } from '../types'
 
 type AuthState = {
@@ -24,22 +24,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // On first load: get the CSRF cookie, then ask the server who is logged in.
-    fetchCsrfCookie()
-      .then(() => api<{ user: User | null }>('/api/auth/me/'))
+    authApi.csrf()
+      .then(() => authApi.me())
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
-    const data = await api<{ user: User }>('/api/auth/login/', { method: 'POST', body: { email, password } })
+    const data = await authApi.login(email, password)
     setUser(data.user)
     setNotice('')
     return data.user
   }, [])
 
   const logout = useCallback(async () => {
-    await api('/api/auth/logout/', { method: 'POST' }).catch(() => undefined)
+    await authApi.logout().catch(() => undefined)
     setNotice('You have been logged out.')
     setUser(null)
   }, [])

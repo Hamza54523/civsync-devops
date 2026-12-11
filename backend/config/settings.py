@@ -5,6 +5,7 @@ All secrets and machine-specific values come from environment variables
 (loaded from backend/.env during development). Never commit the .env file.
 """
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -34,10 +35,11 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "corsheaders",
-    # CivSync modules
-    "accounts",
-    "catalog",
+    # CivSync modules (each one is split into api/ services/ data/ layers, see docs/ARCHITECTURE.md)
     "core",
+    "accounts",    # WBS 5.1 Authentication
+    "catalog",     # WBS 5.2 Configuration
+    "reports",     # WBS 5.3 Citizen reporting
 ]
 
 MIDDLEWARE = [
@@ -104,13 +106,23 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-    # Slow down password guessing: limits per client IP address.
+    # Business-rule errors from the services layer become JSON in one place.
+    "EXCEPTION_HANDLER": "core.api.exception_handler.civsync_exception_handler",
+    # Rate limits: per IP address for public endpoints, per user for logged-in ones.
     "DEFAULT_THROTTLE_RATES": {
         "login": os.getenv("THROTTLE_LOGIN", "10/min"),
         "password_reset": os.getenv("THROTTLE_PASSWORD_RESET", "5/min"),
         "register": os.getenv("THROTTLE_REGISTER", "10/min"),
+        "otp_verify": os.getenv("THROTTLE_OTP_VERIFY", "10/min"),
+        "otp_resend": os.getenv("THROTTLE_OTP_RESEND", "5/min"),
+        "report_submit": os.getenv("THROTTLE_REPORT_SUBMIT", "10/hour"),
     },
 }
+
+# --- Email verification one-time code (FR-36, proposed) ---------------------
+OTP_EXPIRY_MINUTES = 10
+OTP_MAX_ATTEMPTS = 5
+OTP_RESEND_COOLDOWN_SECONDS = int(os.getenv("OTP_RESEND_COOLDOWN_SECONDS", "60"))
 
 # --- Sessions, cookies and password reset ----------------------------------
 SESSION_COOKIE_HTTPONLY = True        # JavaScript cannot read the session cookie
@@ -121,6 +133,14 @@ SESSION_COOKIE_SECURE = not DEBUG     # cookies only over HTTPS when deployed
 CSRF_COOKIE_SECURE = not DEBUG
 PASSWORD_RESET_TIMEOUT = 60 * 60      # reset links expire after 1 hour
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+# --- Security headers ---------------------------------------------------------
+X_FRAME_OPTIONS = "DENY"                    # the site cannot be shown inside another site's frame (clickjacking)
+SECURE_CONTENT_TYPE_NOSNIFF = True          # browsers must not guess file types
+SECURE_REFERRER_POLICY = "same-origin"
+# HTTPS-only settings: switch on in production by setting these in .env
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False") == "True"
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
 
 # --- Email ------------------------------------------------------------------
 # Development: emails are printed in the terminal running Django (no real email sent).
@@ -144,4 +164,34 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Uploaded evidence photos are stored in MEDIA_ROOT but NOT published at MEDIA_URL:
+# they are only served through permission-checked API views (reports/api/views.py).
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# --- Citizen reports (WBS 5.3) -------------------------------------------------
+# Map pins must be inside this box. Demo value: roughly Rawalpindi (approximate, not an official boundary).
+REPORT_MAP_BOUNDS = {
+    "south": float(os.getenv("MAP_SOUTH", "33.45")), "north": float(os.getenv("MAP_NORTH", "33.75")),
+    "west": float(os.getenv("MAP_WEST", "72.90")), "east": float(os.getenv("MAP_EAST", "73.25")),
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Logging: security events go to the console and to logs/security.log --------
+TESTING = "test" in sys.argv
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name} {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "security_file": {"class": "logging.handlers.RotatingFileHandler", "filename": LOG_DIR / "security.log",
+                          "maxBytes": 1_000_000, "backupCount": 3, "formatter": "plain", "encoding": "utf-8"},
+    },
+    "loggers": {
+        "civsync.security": {"handlers": ["security_file"] + (["console"] if DEBUG and not TESTING else []),
+                             "level": "INFO", "propagate": False},
+    },
+}
