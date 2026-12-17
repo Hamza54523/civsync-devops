@@ -54,10 +54,10 @@ jobs:
         run: npm run lint
 
       - name: Build backend Docker image
-        run: docker build -t civsync-backend:ci ./backend
+        run: docker build --pull -t civsync-backend:ci ./backend
 
       - name: Build frontend Docker image
-        run: docker build -t civsync-frontend:ci ./frontend
+        run: docker build --pull -t civsync-frontend:ci ./frontend
 
       - name: Run Django automated tests
         shell: bash
@@ -149,3 +149,5 @@ jobs:
         run: |
           docker rm -f civsync-ci-db || true
           docker network rm civsync-ci || true
+
+
