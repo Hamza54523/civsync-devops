@@ -204,3 +204,6 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").lower() == "true"
 EMAIL_TIMEOUT = 15
+
+# Prometheus request monitoring
+MIDDLEWARE.insert(0, "core.metrics.RequestMetricsMiddleware")

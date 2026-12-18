@@ -1,0 +1,34 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'civsync_http_requests_total{method="GET",route="api/health/",status="200"}'
+        values: '0+99x20'
+      - series: 'civsync_http_requests_total{method="GET",route="api/health/",status="500"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighHTTPErrorRate
+        exp_alerts: []
+
+  - interval: 15s
+    input_series:
+      - series: 'civsync_http_requests_total{method="GET",route="api/health/",status="200"}'
+        values: '0+90x20'
+      - series: 'civsync_http_requests_total{method="GET",route="api/health/",status="500"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighHTTPErrorRate
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: HighHTTPErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "CivSync HTTP error rate is above 5 percent"
