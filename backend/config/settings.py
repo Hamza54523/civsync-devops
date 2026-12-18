@@ -207,3 +207,7 @@ EMAIL_TIMEOUT = 15
 
 # Prometheus request monitoring
 MIDDLEWARE.insert(0, "core.metrics.RequestMetricsMiddleware")
+
+# HTTPS support behind a trusted reverse proxy
+if os.getenv("DJANGO_TRUST_PROXY_SSL", "False") == "True":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
