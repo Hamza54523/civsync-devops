@@ -11,9 +11,8 @@ COPY . .
 
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+FROM ghcr.io/nginx/nginx-unprivileged:1.30.9-alpine AS runtime
 
-# Apply available security patches
 USER root
 RUN apk upgrade --no-cache
 USER 101
