@@ -16,3 +16,7 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 backend/logs/
+
+.env.docker
+
+.env.smtp
