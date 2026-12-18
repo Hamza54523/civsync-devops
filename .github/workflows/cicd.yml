@@ -151,3 +151,67 @@ jobs:
           docker network rm civsync-ci || true
 
 
+
+  deploy:
+    name: Automated Kubernetes Deployment
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CD_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions: {}
+
+    steps:
+      - name: Trigger and verify Kubernetes deployment
+        shell: bash
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          BASE="https://api.github.com/repos/Hamza54523/civsync-deployment/actions"
+
+          REQUEST=$(jq -nc --arg sha "$GITHUB_SHA" \
+            '{ref:"main",inputs:{operation:"deploy",sha:$sha}}')
+
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            --max-time 30 \
+            --request POST \
+            --header "Authorization: Bearer $DEPLOY_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --header "X-GitHub-Api-Version: 2026-03-10" \
+            --header "Content-Type: application/json" \
+            --data "$REQUEST" \
+            "$BASE/workflows/deploy.yml/dispatches")
+
+          RUN_ID=$(echo "$RESPONSE" | jq -er '.workflow_run_id')
+          echo "Deployment workflow triggered: $RUN_ID"
+
+          for ATTEMPT in $(seq 1 150); do
+            RESULT=$(curl --fail-with-body --silent --show-error \
+              --max-time 30 \
+              --header "Authorization: Bearer $DEPLOY_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2026-03-10" \
+              "$BASE/runs/$RUN_ID")
+
+            STATUS=$(echo "$RESULT" | jq -r '.status')
+            CONCLUSION=$(echo "$RESULT" | jq -r '.conclusion')
+
+            echo "Deployment status: $STATUS"
+
+            if [ "$STATUS" = "completed" ]; then
+              if [ "$CONCLUSION" = "success" ]; then
+                echo "Kubernetes deployment successful."
+                exit 0
+              fi
+
+              echo "Deployment failed: $CONCLUSION"
+              exit 1
+            fi
+
+            sleep 10
+          done
+
+          echo "Deployment verification timed out."
+          exit 1
