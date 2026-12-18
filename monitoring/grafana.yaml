@@ -37,6 +37,7 @@ metadata:
   name: grafana
 spec:
   replicas: 1
+  progressDeadlineSeconds: 900
   strategy:
     type: Recreate
   selector:
@@ -71,23 +72,32 @@ spec:
               value: "false"
           resources:
             requests:
-              cpu: "100m"
-              memory: "128Mi"
+              cpu: "200m"
+              memory: "256Mi"
             limits:
-              cpu: "500m"
-              memory: "512Mi"
+              cpu: "1000m"
+              memory: "768Mi"
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /api/health
               port: 3000
             initialDelaySeconds: 10
             periodSeconds: 5
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /api/health
               port: 3000
             initialDelaySeconds: 30
             periodSeconds: 10
+            timeoutSeconds: 5
           volumeMounts:
             - name: grafana-storage
               mountPath: /var/lib/grafana
