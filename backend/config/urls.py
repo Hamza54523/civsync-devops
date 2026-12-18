@@ -12,3 +12,9 @@ urlpatterns = [
     path("api/", include("catalog.api.urls")),    # WBS 5.2 Configuration
     path("api/", include("reports.api.urls")),    # WBS 5.3 Citizen reporting
 ]
+
+from core.metrics import metrics_view
+
+urlpatterns += [
+    path("metrics", metrics_view),
+]

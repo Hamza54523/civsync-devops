@@ -204,3 +204,10 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").lower() == "true"
 EMAIL_TIMEOUT = 15
+
+# Prometheus request monitoring
+MIDDLEWARE.insert(0, "core.metrics.RequestMetricsMiddleware")
+
+# HTTPS support behind a trusted reverse proxy
+if os.getenv("DJANGO_TRUST_PROXY_SSL", "False") == "True":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

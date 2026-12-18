@@ -1,0 +1,265 @@
+{
+    "schemaVersion":  39,
+    "id":  null,
+    "panels":  [
+                   {
+                       "id":  1,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "HTTP {{status}}",
+                                           "expr":  "sum by (status) (rate(civsync_http_requests_total[2m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "HTTP Requests per Second"
+                   },
+                   {
+                       "id":  2,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "s"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "P95",
+                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(civsync_http_request_duration_seconds_bucket[2m])))",
+                                           "refId":  "A"
+                                       },
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "P99",
+                                           "expr":  "histogram_quantile(0.99, sum by (le) (rate(civsync_http_request_duration_seconds_bucket[2m])))",
+                                           "refId":  "B"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "P95 and P99 Response Latency"
+                   },
+                   {
+                       "id":  3,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "percent"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  8,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "Error rate",
+                                           "expr":  "100 * (sum(rate(civsync_http_requests_total{status=~\"5..\"}[2m])) or vector(0)) / clamp_min(sum(rate(civsync_http_requests_total[2m])), 0.001)",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "HTTP 5xx Error Rate"
+                   },
+                   {
+                       "id":  4,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  8,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "{{pod}}",
+                                           "expr":  "sum by (pod) (rate(container_cpu_usage_seconds_total{job=\"kubernetes-cadvisor\",namespace=\"civsync\",container!=\"\",container!=\"POD\"}[2m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "CPU Usage by Pod"
+                   },
+                   {
+                       "id":  5,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  16,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "{{pod}}",
+                                           "expr":  "sum by (pod) (container_memory_working_set_bytes{job=\"kubernetes-cadvisor\",namespace=\"civsync\",container!=\"\",container!=\"POD\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "Memory Usage by Pod"
+                   },
+                   {
+                       "id":  6,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  16,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "civsync-prometheus"
+                                                          },
+                                           "legendFormat":  "{{job}}",
+                                           "expr":  "up",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "civsync-prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "Prometheus Target Health"
+                   },
+                   {
+                       "id":  100,
+                       "gridPos":  {
+                                       "y":  24,
+                                       "w":  24,
+                                       "h":  12,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "loki",
+                                                              "uid":  "civsync-loki"
+                                                          },
+                                           "expr":  "{namespace=\"civsync\"}",
+                                           "refId":  "A",
+                                           "queryType":  "range"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "loki",
+                                          "uid":  "civsync-loki"
+                                      },
+                       "type":  "logs",
+                       "options":  {
+                                       "sortOrder":  "Descending",
+                                       "showTime":  true,
+                                       "enableLogDetails":  true,
+                                       "wrapLogMessage":  true,
+                                       "showLabels":  false
+                                   },
+                       "title":  "CivSync Live Application Logs"
+                   }
+               ],
+    "tags":  [
+                 "CivSync",
+                 "DevOps",
+                 "Kubernetes"
+             ],
+    "editable":  true,
+    "time":  {
+                 "to":  "now",
+                 "from":  "now-15m"
+             },
+    "refresh":  "15s",
+    "title":  "CivSync - DevOps Observability",
+    "uid":  "civsync-overview"
+}
